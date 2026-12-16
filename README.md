@@ -1,59 +1,54 @@
-# Frontend
+# EspacioComún – Prototipo
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Prototipo navegable de **EspacioComún**, la aplicación para reservar los espacios comunes de un condominio (quinchos, cancha, sala multiuso y piscina). Proyecto Integrado, sección TIHV43.
 
-## Development server
+Es el mismo frontend de la aplicación completa (Angular, PWA), pero **sin backend ni base de datos**: la API está simulada dentro del navegador. Así se puede mostrar el diseño y el flujo de cada rol sin instalar Docker ni PostgreSQL.
 
-To start a local development server, run:
+## Cómo iniciarlo
 
-```bash
-ng serve
-```
+Requisito: tener [Node.js](https://nodejs.org/) instalado.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+**En Windows:** doble clic en `Iniciar_prototipo.bat`. Instala las dependencias la primera vez y abre http://localhost:4300.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Desde la terminal:**
 
 ```bash
-ng generate component component-name
+npm ci
+npx ng serve --port 4300
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Luego abre http://localhost:4300.
 
-```bash
-ng generate --help
-```
+## Cuentas de demostración
 
-## Building
+Se puede usar **cualquier contraseña que no esté vacía**.
 
-To build the project run:
+| Rol | Correo | Pantalla de inicio |
+|---|---|---|
+| Residente | `residente@espaciocomun.test` (María González, Torre B 1203) | Espacios |
+| Residente | `residente2@espaciocomun.test` (Luis Muñoz) | Espacios |
+| Conserje | `conserje@espaciocomun.test` | Agenda del día |
+| Administrador | `admin@espaciocomun.test` | Validar residentes |
+| Comité | `comite@espaciocomun.test` | Reportes |
 
-```bash
-ng build
-```
+Las cuentas de Ana, Jorge y Camila están **pendientes**: no pueden ingresar hasta que el administrador las apruebe en *Validar residentes*. También se puede crear una cuenta nueva desde *Solicitar cuenta*.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Qué se puede probar
 
-## Running unit tests
+- **Residente:** ver el catálogo y el calendario (día y semana), reservar un bloque, anotarse en la lista de espera, cancelar dentro del plazo y editar sus datos.
+- **Conserje:** agenda del día, registrar entrega, devolución y daños, y crear reservas presenciales.
+- **Administrador:** validar o rechazar cuentas, configurar reglas y espacios, crear bloqueos, revisar daños y auditoría.
+- **Comité:** reportes de uso, cancelaciones e inasistencias, con exportación a CSV.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Cómo funciona la simulación
 
-```bash
-ng test
-```
+- La API se responde desde `src/app/nucleo/simulacion.ts`, mediante un interceptor HTTP que atiende todas las llamadas a `/api` con datos en memoria.
+- Los datos de ejemplo (usuarios, espacios, reglas y 60 días de historial) son siempre los mismos.
+- **Al recargar la página (F5) los datos se reinician.**
+- No se envían correos y no se valida la contraseña. La seguridad real (HTTPS, hash Argon2, bloqueo por intentos, doble factor) pertenece al backend de la aplicación completa y no está en este prototipo.
 
-## Running end-to-end tests
+## Estructura
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/paginas/`: pantallas de la aplicación.
+- `src/app/nucleo/`: servicios, modelos, utilidades y el simulador de la API (`simulacion.ts`).
+- `src/app/app.config.ts`: configuración, donde se registra el interceptor de simulación.
