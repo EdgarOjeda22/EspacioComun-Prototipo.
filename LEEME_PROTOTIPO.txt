@@ -1,0 +1,10 @@
+﻿PROTOTIPO EspacioComun (sin backend)
+Es el mismo frontend de espaciocomun, con la API simulada en src/app/nucleo/simulacion.ts.
+Iniciar: doble clic en Iniciar_prototipo.bat  ->  http://localhost:4300
+Cuentas (con cualquier contrasena):
+  residente@espaciocomun.test   (Maria Gonzalez, Torre B 1203)
+  residente2@espaciocomun.test  (Luis Munoz)
+  conserje@espaciocomun.test
+  admin@espaciocomun.test
+  comite@espaciocomun.test
+Los datos viven en memoria: al recargar la pagina se reinician.
