@@ -17,6 +17,7 @@ export const routes: Routes = [
   { path: 'cancelar', title: 'Cancelar reserva · EspacioComún', canActivate: [rolGuard('residente')], loadComponent: () => import('./paginas/cancelar-enlace').then((m) => m.CancelarEnlace) },
   // Todos los roles
   { path: 'mis-datos', title: 'Mis datos · EspacioComún', canActivate: [rolGuard()], loadComponent: () => import('./paginas/mis-datos').then((m) => m.MisDatos) },
+  { path: 'correos', title: 'Correos · EspacioComún', canActivate: [rolGuard()], loadComponent: () => import('./paginas/correos').then((m) => m.Correos) },
   // Conserje
   { path: 'agenda', title: 'Agenda del día · EspacioComún', canActivate: [rolGuard('conserje')], loadComponent: () => import('./paginas/agenda').then((m) => m.Agenda) },
   { path: 'reserva-presencial', title: 'Reserva presencial · EspacioComún', canActivate: [rolGuard('conserje')], data: { presencial: true }, loadComponent: () => import('./paginas/catalogo').then((m) => m.Catalogo) },

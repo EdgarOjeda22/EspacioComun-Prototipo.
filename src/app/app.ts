@@ -8,11 +8,13 @@ const MENUS: Record<Rol, { ruta: string; texto: string }[]> = {
   residente: [
     { ruta: '/espacios', texto: 'Espacios' },
     { ruta: '/mis-reservas', texto: 'Mis reservas' },
+    { ruta: '/correos', texto: 'Correos' },
     { ruta: '/mis-datos', texto: 'Mis datos' },
   ],
   conserje: [
     { ruta: '/agenda', texto: 'Agenda del día' },
     { ruta: '/reserva-presencial', texto: 'Reserva presencial' },
+    { ruta: '/correos', texto: 'Correos' },
     { ruta: '/mis-datos', texto: 'Mis datos' },
   ],
   administrador: [
@@ -22,10 +24,12 @@ const MENUS: Record<Rol, { ruta: string; texto: string }[]> = {
     { ruta: '/admin/danos', texto: 'Daños' },
     { ruta: '/admin/auditoria', texto: 'Auditoría' },
     { ruta: '/reportes', texto: 'Reportes' },
+    { ruta: '/correos', texto: 'Correos' },
     { ruta: '/mis-datos', texto: 'Mis datos' },
   ],
   comite: [
     { ruta: '/reportes', texto: 'Reportes' },
+    { ruta: '/correos', texto: 'Correos' },
     { ruta: '/mis-datos', texto: 'Mis datos' },
   ],
 };
