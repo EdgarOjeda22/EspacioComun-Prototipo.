@@ -18,10 +18,11 @@ export const ESTADOS: Record<string, string> = {
     <h1>Mis reservas</h1>
     @if (mensaje()) { <p class="mensaje exito" role="status">{{ mensaje() }}</p> }
     @if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
-    @for (r of reservas(); track r.id) {
+    <h2>Próximas</h2>
+    @for (r of proximas(); track r.id) {
       <article class="tarjeta">
         <div class="cabecera">
-          <h2>{{ r.espacio }}</h2>
+          <h3>{{ r.espacio }}</h3>
           <span class="estado" [class]="'estado ' + r.estado">{{ estados[r.estado] }}</span>
         </div>
         <p class="ayuda">{{ fechaCorta(r.inicio) }} · {{ horario(r.inicio, r.fin) }} · Código {{ r.codigo }}
@@ -34,9 +35,23 @@ export const ESTADOS: Record<string, string> = {
         }
       </article>
     } @empty {
-      <p class="ayuda">Aún no tienes reservas.</p>
+      <p class="ayuda">No tienes reservas próximas.</p>
     }
     <p class="ayuda">Puedes cancelar hasta el plazo de cada espacio (por defecto, 24 horas antes del inicio).</p>
+
+    <h2>Historial</h2>
+    @for (r of historial(); track r.id) {
+      <article class="tarjeta">
+        <div class="cabecera">
+          <h3>{{ r.espacio }}</h3>
+          <span class="estado" [class]="'estado ' + r.estado">{{ estados[r.estado] }}</span>
+        </div>
+        <p class="ayuda">{{ fechaCorta(r.inicio) }} · {{ horario(r.inicio, r.fin) }} · Código {{ r.codigo }}
+          @if (r.creada_por === 'conserje') { · creada por conserjería }</p>
+      </article>
+    } @empty {
+      <p class="ayuda">Aún no tienes reservas anteriores.</p>
+    }
 
     <h2>Lista de espera</h2>
     @for (e of espera(); track e.id) {
@@ -83,6 +98,15 @@ export class MisReservas implements OnInit {
   private dialogos = inject(Dialogos);
   private sesion = inject(Sesion);
   protected reservas = signal<Reserva[]>([]);
+  /** Reservas que todavía no terminan (de la más cercana a la más lejana). */
+  protected proximas = computed(() => this.reservas().filter((r) => this.esProxima(r))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio)));
+  /** Todo lo demás, del más reciente al más antiguo: usadas, canceladas e inasistencias. */
+  protected historial = computed(() => this.reservas().filter((r) => !this.esProxima(r))
+    .sort((a, b) => b.inicio.localeCompare(a.inicio)));
+  private esProxima(r: Reserva): boolean {
+    return r.estado === 'confirmada' && new Date(r.fin).getTime() > Date.now();
+  }
   protected espera = signal<EntradaListaEspera[]>([]);
   protected mensaje = signal('');
   protected error = signal('');
