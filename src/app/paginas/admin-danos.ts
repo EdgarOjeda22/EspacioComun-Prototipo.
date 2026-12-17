@@ -4,7 +4,7 @@ import { hoy, sumarDias, textoFechaHora } from '../nucleo/fechas';
 import { Api, errorApi } from '../nucleo/servicios';
 
 interface Dano {
-  reserva_id: string; codigo: string; espacio: string; departamento: string; inicio: string;
+  reserva_id: string; codigo: string; espacio: string; departamento: string; nombre: string; telefono: string; inicio: string;
   devolucion_en: string; dano_detalle: string; foto_clave: string | null;
 }
 
@@ -22,7 +22,7 @@ interface Dano {
     @for (d of danos(); track d.reserva_id) {
       <article class="tarjeta">
         <h2>{{ d.espacio }} · Reserva {{ d.codigo }}</h2>
-        <p class="ayuda">Departamento {{ d.departamento }} · devuelto el {{ fecha(d.devolucion_en) }}</p>
+        <p class="ayuda">Reservó {{ d.nombre }} · Tel. {{ d.telefono }} · {{ d.departamento }} · devuelto el {{ fecha(d.devolucion_en) }}</p>
         <p>{{ d.dano_detalle }}</p>
         @if (fotos()[d.reserva_id]; as url) {
           <img class="foto" [src]="url" [alt]="'Foto del daño de la reserva ' + d.codigo">

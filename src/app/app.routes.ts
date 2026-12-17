@@ -25,6 +25,7 @@ export const routes: Routes = [
   { path: 'admin/validar', title: 'Validar residentes · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-validar').then((m) => m.AdminValidar) },
   { path: 'admin/reglas', title: 'Reglas de uso · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-reglas').then((m) => m.AdminReglas) },
   { path: 'admin/espacios', title: 'Espacios · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-espacios').then((m) => m.AdminEspacios) },
+  { path: 'admin/reservas', title: 'Reservas · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-reservas').then((m) => m.AdminReservas) },
   { path: 'admin/danos', title: 'Daños · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-danos').then((m) => m.AdminDanos) },
   { path: 'admin/auditoria', title: 'Auditoría · EspacioComún', canActivate: [rolGuard('administrador')], loadComponent: () => import('./paginas/admin-auditoria').then((m) => m.AdminAuditoria) },
   // Administrador y comité

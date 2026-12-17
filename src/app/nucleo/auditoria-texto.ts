@@ -14,6 +14,7 @@ const FRASES: Record<string, string> = {
   'registrar dano': 'Registró un daño en un espacio',
   'ingresar sesion': 'Inició sesión', 'fallo_login sesion': 'Intento fallido de inicio de sesión',
   'bloquear sesion': 'Cuenta bloqueada por intentos fallidos',
+  'consultar reserva': 'Consultó quién reservó los espacios',
 };
 
 const ENTIDADES: Record<string, string> = {
@@ -23,7 +24,7 @@ const ENTIDADES: Record<string, string> = {
 const CAMPOS: Record<string, string> = {
   nombre: 'Nombre', espacio: 'Espacio', motivo: 'Motivo', correo: 'Correo', resultado: 'Resultado', reserva: 'Reserva',
   detalle: 'Detalle', max_reservas_semana: 'Reservas por semana', anticipacion_min_horas: 'Anticipación mínima (horas)',
-  intento: 'Intento número', minutos: 'Minutos de bloqueo',
+  intento: 'Intento número', minutos: 'Minutos de bloqueo', desde: 'Desde', hasta: 'Hasta',
   anticipacion_max_dias: 'Anticipación máxima (días)', plazo_cancelacion_horas: 'Plazo para cancelar (horas antes)',
   hora_inicio: 'Hora de apertura', hora_fin: 'Hora de cierre', duracion_bloque_min: 'Duración de cada bloque (minutos)',
   capacidad: 'Capacidad', tipo: 'Tipo', activo: 'Visible para reservar', descripcion: 'Descripción',

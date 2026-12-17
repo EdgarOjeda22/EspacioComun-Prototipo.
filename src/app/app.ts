@@ -19,6 +19,7 @@ const MENUS: Record<Rol, { ruta: string; texto: string }[]> = {
   ],
   administrador: [
     { ruta: '/admin/validar', texto: 'Validar residentes' },
+    { ruta: '/admin/reservas', texto: 'Reservas' },
     { ruta: '/admin/reglas', texto: 'Reglas de uso' },
     { ruta: '/admin/espacios', texto: 'Espacios' },
     { ruta: '/admin/danos', texto: 'Daños' },

@@ -143,7 +143,13 @@ function crearReserva(espacio: Espacio, dia: string, indice: number, dep: string
     r.entrega_en = iso(new Date(b.inicio).getTime() + 2 * 60_000);
     r.devolucion_en = iso(new Date(b.fin).getTime() - 5 * 60_000);
     r.conserje = 'Juan Pérez';
-    if (dano) { r.dano = true; r.dano_detalle = 'Red del arco sur rota.'; r.foto_clave = 'foto-demo'; }
+    if (dano) {
+      const detalles: Record<string, string> = {
+        e1: 'Reja de la parrilla quebrada.', e2: 'Mesa del jardín con una pata suelta.', e3: 'Red del arco sur rota.',
+        e4: 'Dos sillas quebradas.', e5: 'Reposera dañada junto a la piscina.',
+      };
+      r.dano = true; r.dano_detalle = detalles[r.espacio_id] ?? 'Daño en el espacio.'; r.foto_clave = 'foto-demo';
+    }
   }
   RESERVAS.push(r);
   return r;
@@ -647,11 +653,26 @@ function atender(req: HttpRequest<unknown>): unknown {
   }
 
   // Administración
+  if (m === 'GET' && ruta === '/admin/reservas') {
+    // Solo lectura: el administrador consulta quién reservó, pero no puede cancelar (solo bloquear con aviso).
+    // Se muestra nombre y teléfono; el RUT no se entrega porque no hace falta para su función.
+    const yo = exigir('administrador');
+    const d = q('desde') ?? '0000-00-00'; const h = q('hasta') ?? '9999-99-99';
+    const esp = q('espacio_id'); const est = q('estado');
+    const filas = RESERVAS.filter((r) => diaDe(r.inicio) >= d && diaDe(r.inicio) <= h && (!esp || r.espacio_id === esp) && (!est || r.estado === est))
+      .sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 200).map((r) => ({
+        id: r.id, codigo: r.codigo, espacio: espacioDe(r.espacio_id).nombre, departamento: depTexto(r.dep), nombre: r.sol.nombre,
+        telefono: r.sol.telefono, inicio: r.inicio, fin: r.fin, estado: r.estado, creada_por: r.creada_por,
+      }));
+    auditar(yo.nombre, 'consultar', 'reserva', { desde: q('desde'), hasta: q('hasta') });
+    return filas;
+  }
   if (m === 'GET' && ruta === '/danos') {
     exigir('administrador');
     const d = q('desde') ?? '0000-00-00'; const h = q('hasta') ?? '9999-99-99';
     return RESERVAS.filter((r) => r.dano && diaDe(r.inicio) >= d && diaDe(r.inicio) <= h).map((r) => ({
       reserva_id: r.id, codigo: r.codigo, espacio: espacioDe(r.espacio_id).nombre, departamento: depTexto(r.dep), inicio: r.inicio,
+      nombre: r.sol.nombre, telefono: r.sol.telefono,
       devolucion_en: r.devolucion_en, dano_detalle: r.dano_detalle, foto_clave: r.foto_clave,
     }));
   }
