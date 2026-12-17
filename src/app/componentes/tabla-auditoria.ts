@@ -1,4 +1,5 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
+import { textoAccion, textoDetalle } from '../nucleo/auditoria-texto';
 import { textoFechaHora } from '../nucleo/fechas';
 import { Api, errorApi } from '../nucleo/servicios';
 
@@ -6,29 +7,28 @@ interface FilaAuditoria {
   id: number; fecha_hora: string; usuario: string; accion: string; entidad: string; detalle: unknown;
 }
 
-/** Registro de cambios (auditoría) con usuario, fecha, acción y el valor anterior y nuevo en JSON. */
+/** Registro de cambios (auditoría) con quién, cuándo y qué hizo, redactado en lenguaje común. */
 @Component({
   selector: 'app-tabla-auditoria',
   template: `
     @if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
     <table class="adaptable">
-      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
+      <thead><tr><th>Fecha y hora</th><th>Quién</th><th>Qué hizo</th><th>Detalle</th></tr></thead>
       <tbody>
         @for (f of filas(); track f.id) {
           <tr>
             <td data-etiqueta="Fecha y hora">{{ fecha(f.fecha_hora) }}</td>
-            <td data-etiqueta="Usuario">{{ f.usuario }}</td>
-            <td data-etiqueta="Acción">{{ f.accion }}</td>
-            <td data-etiqueta="Entidad">{{ f.entidad }}</td>
-            <td data-etiqueta="Detalle"><code>{{ json(f.detalle) }}</code></td>
+            <td data-etiqueta="Quién">{{ f.usuario }}</td>
+            <td data-etiqueta="Qué hizo"><strong>{{ accion(f) }}</strong></td>
+            <td data-etiqueta="Detalle">{{ detalle(f) }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="5">Sin cambios registrados.</td></tr>
+          <tr><td colspan="4">Sin cambios registrados.</td></tr>
         }
       </tbody>
     </table>
   `,
-  styles: `code { font-family: Consolas, monospace; font-size: 14px; word-break: break-word; }`,
+  styles: `td { word-break: break-word; }`,
 })
 export class TablaAuditoria {
   private api = inject(Api);
@@ -38,7 +38,8 @@ export class TablaAuditoria {
   protected filas = signal<FilaAuditoria[]>([]);
   protected error = signal('');
   protected fecha = textoFechaHora;
-  protected json = (d: unknown) => (d === null || d === undefined ? '' : JSON.stringify(d));
+  protected accion = (f: FilaAuditoria) => textoAccion(f.accion, f.entidad);
+  protected detalle = (f: FilaAuditoria) => textoDetalle(f.accion, f.entidad, f.detalle);
 
   constructor() {
     effect(() => {
