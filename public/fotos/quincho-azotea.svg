@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a49"/><stop offset="1" stop-color="#e9805a"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#g)"/>
+<circle cx="470" cy="90" r="38" fill="#ffd27a"/><polygon points="0,260 120,160 220,230 330,130 460,240 600,170 600,338 0,338" fill="#2b3a5c" opacity=".8"/><rect x="0" y="290" width="600" height="48" fill="#6b4f3a"/><rect x="170" y="215" width="260" height="14" rx="4" fill="#8a6a4f"/><rect x="190" y="229" width="12" height="62" fill="#5a4230"/><rect x="398" y="229" width="12" height="62" fill="#5a4230"/><rect x="60" y="230" width="80" height="50" rx="8" fill="#333"/><rect x="70" y="240" width="60" height="6" fill="#ff7a29"/><rect x="70" y="252" width="60" height="6" fill="#ff7a29"/>
+<rect y="338" width="600" height="62" fill="#000" opacity=".35"/>
+<text x="24" y="379" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="600" fill="#fff">Quincho azotea</text>
+</svg>

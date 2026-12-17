@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec27a"/><stop offset="1" stop-color="#2f6b3a"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#g)"/>
+<circle cx="90" cy="80" r="34" fill="#fff3b0"/><rect x="0" y="250" width="600" height="88" fill="#3f8a45"/><rect x="380" y="150" width="14" height="110" fill="#5a4230"/><circle cx="387" cy="130" r="70" fill="#256b33"/><circle cx="440" cy="160" r="48" fill="#2f7d3c"/><rect x="120" y="215" width="220" height="14" rx="4" fill="#8a6a4f"/><rect x="138" y="229" width="12" height="55" fill="#5a4230"/><rect x="310" y="229" width="12" height="55" fill="#5a4230"/><rect x="100" y="150" width="260" height="10" fill="#c0392b"/><polygon points="90,150 370,150 340,110 120,110" fill="#e04a3a"/>
+<rect y="338" width="600" height="62" fill="#000" opacity=".35"/>
+<text x="24" y="379" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="600" fill="#fff">Quincho jardín</text>
+</svg>

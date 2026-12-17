@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#dff1fb"/></linearGradient></defs>
+<rect width="640" height="400" fill="url(#c)"/>
+<rect y="250" width="640" height="150" fill="#3f8a45"/>
+<rect y="250" width="640" height="150" fill="#2e9a57" opacity=".5"/>
+<line x1="0" y1="300" x2="640" y2="300" stroke="#fff" stroke-width="5" opacity=".8"/>
+<!-- arco -->
+<rect x="150" y="100" width="12" height="190" fill="#f4f4f4" stroke="#bbb"/>
+<rect x="478" y="100" width="12" height="190" fill="#f4f4f4" stroke="#bbb"/>
+<rect x="150" y="94" width="340" height="12" fill="#f4f4f4" stroke="#bbb"/>
+<!-- red -->
+<g stroke="#777" stroke-width="1.5" opacity=".9">
+<path d="M162 106 H300 M162 126 H292 M162 146 H284 M162 166 H278 M162 186 H274 M162 206 H270 M162 226 H266 M162 246 H264 M162 266 H264"/>
+<path d="M172 106 V270 M192 106 V270 M212 106 V268 M232 106 V266 M252 106 V264 M272 106 V262"/>
+<path d="M360 106 H478 M368 126 H478 M376 146 H478 M382 166 H478 M388 186 H478 M392 206 H478 M396 226 H478 M398 246 H478 M400 266 H478"/>
+<path d="M468 106 V270 M448 106 V270 M428 106 V268 M408 106 V262 M388 106 V230 M372 106 V150"/>
+</g>
+<!-- rotura -->
+<path d="M300 106 L312 140 L296 170 L318 200 L300 240 L322 275" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M360 106 L346 150 L364 190 L340 230 L356 270" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M312 150 q-8 40 6 80 M345 160 q14 36 -4 84" fill="none" stroke="#777" stroke-width="2"/>
+<circle cx="330" cy="205" r="62" fill="none" stroke="#e03131" stroke-width="5" stroke-dasharray="10 7"/>
+<rect y="338" width="640" height="62" fill="#000" opacity=".4"/>
+<text x="24" y="379" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="600" fill="#fff">Foto del daño: red del arco rota (ejemplo)</text>
+</svg>
