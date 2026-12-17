@@ -13,7 +13,7 @@ type Rol = 'residente' | 'conserje' | 'administrador' | 'comite';
 interface Usuario {
   id: string; nombre: string; correo: string; telefono: string | null; rol: Rol;
   tipo_residente: 'propietario' | 'arrendatario' | null; consentimiento_en: string;
-  eliminacion_solicitada_en: string | null; torre: string; numero: string;
+  eliminacion_solicitada_en: string | null; torre: string | null; numero: string | null;
   estado: 'activo' | 'pendiente' | 'desactivado';
 }
 interface Regla {
@@ -28,7 +28,7 @@ interface Reserva {
   id: string; codigo: string; espacio_id: string; dep: string; inicio: string; fin: string;
   estado: 'confirmada' | 'cancelada' | 'usada' | 'inasistencia'; creada_por: 'residente' | 'conserje'; sol: Sol;
   entrega_en: string | null; devolucion_en: string | null; dano: boolean; dano_detalle: string | null;
-  foto_clave: string | null; conserje: string | null;
+  foto_clave: string | null; conserje: string | null; creada_en: string; recordatorio_enviado: boolean;
 }
 interface Bloqueo { id: string; espacio_id: string; inicio: string; fin: string; motivo: string; }
 interface Espera {
@@ -45,15 +45,15 @@ const ahora = (): number => Date.now();
 const iso = (ms: number): string => new Date(ms).toISOString();
 
 // ───────────────────────────── Datos de ejemplo ─────────────────────────────
-const u = (rol: Rol, nombre: string, correo: string, torre: string, numero: string,
+const u = (rol: Rol, nombre: string, correo: string, torre: string | null, numero: string | null,
   tipo: Usuario['tipo_residente'], estado: Usuario['estado'] = 'activo', telefono: string | null = null): Usuario => ({
   id: `u-${correo.split('@')[0]}`, nombre, correo, telefono, rol, tipo_residente: tipo, estado, torre, numero,
   consentimiento_en: iso(ahora() - 2 * HORA), eliminacion_solicitada_en: null,
 });
 const USUARIOS: Usuario[] = [
-  u('administrador', 'Patricia Reyes', 'admin@espaciocomun.test', 'A', '101', null),
-  u('conserje', 'Juan Pérez', 'conserje@espaciocomun.test', 'A', '103', null),
-  u('comite', 'Gloria Fuentes', 'comite@espaciocomun.test', 'A', '102', null),
+  u('administrador', 'Patricia Reyes', 'admin@espaciocomun.test', null, null, null),
+  u('conserje', 'Juan Pérez', 'conserje@espaciocomun.test', null, null, null),
+  u('comite', 'Gloria Fuentes', 'comite@espaciocomun.test', null, null, null),
   u('residente', 'María González', 'residente@espaciocomun.test', 'B', '1203', 'arrendatario', 'activo', '+56 9 1111 1111'),
   u('residente', 'Luis Muñoz', 'residente2@espaciocomun.test', 'A', '405', 'propietario'),
   u('residente', 'Ana Pérez', 'ana.perez@espaciocomun.test', 'A', '304', 'propietario', 'pendiente'),
@@ -66,25 +66,38 @@ for (const torre of ['A', 'B']) for (let piso = 1; piso <= 12; piso++) for (let 
   const numero = `${piso}${String(n).padStart(2, '0')}`;
   DEPTOS.push({ id: `${torre}-${numero}`, torre, numero });
 }
-const depId = (x: { torre: string; numero: string }): string => `${x.torre}-${x.numero}`;
+const depId = (x: { torre: string | null; numero: string | null }): string => `${x.torre ?? ''}-${x.numero ?? ''}`;
 const depTexto = (id: string): string => { const d = DEPTOS.find((x) => x.id === id); return d ? `Torre ${d.torre} · ${d.numero}` : id; };
 
 const R = (hi: string, hf: string, dur: number, amin: number, amax: number, max: number, plazo: number): Regla => ({
   hora_inicio: hi, hora_fin: hf, duracion_bloque_min: dur, anticipacion_min_horas: amin, anticipacion_max_dias: amax,
   max_reservas_semana: max, plazo_cancelacion_horas: plazo,
 });
+/** Fotos de ejemplo del catálogo (public/fotos); se reemplazan por fotos reales desde Admin > Espacios. */
+const FOTOS_BASE = `${location.origin}/fotos`;
 const ESPACIOS: Espacio[] = [
-  { id: 'e1', nombre: 'Quincho azotea', tipo: 'quincho', capacidad: 15, descripcion: 'Parrilla, mesa para 15 personas y vista a la cordillera.', foto_url: null, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
-  { id: 'e2', nombre: 'Quincho jardín', tipo: 'quincho', capacidad: 12, descripcion: 'Parrilla y mesas en el jardín del primer piso.', foto_url: null, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
-  { id: 'e3', nombre: 'Cancha multiuso', tipo: 'cancha', capacidad: 20, descripcion: 'Cancha de baby fútbol, básquetbol y vóleibol.', foto_url: null, activo: true, ...R('09:00', '22:00', 60, 24, 14, 3, 24) },
-  { id: 'e4', nombre: 'Sala multiuso', tipo: 'sala', capacidad: 40, descripcion: 'Sala con mesas, sillas y cocina americana.', foto_url: null, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
-  { id: 'e5', nombre: 'Piscina (temporada)', tipo: 'piscina', capacidad: 30, descripcion: 'Piscina de temporada; abre en diciembre.', foto_url: null, activo: true, ...R('10:00', '20:00', 120, 24, 7, 3, 24) },
+  { id: 'e1', nombre: 'Quincho azotea', tipo: 'quincho', capacidad: 15, descripcion: 'Parrilla, mesa para 15 personas y vista a la cordillera.', foto_url: `${FOTOS_BASE}/quincho-azotea.svg`, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
+  { id: 'e2', nombre: 'Quincho jardín', tipo: 'quincho', capacidad: 12, descripcion: 'Parrilla y mesas en el jardín del primer piso.', foto_url: `${FOTOS_BASE}/quincho-jardin.svg`, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
+  { id: 'e3', nombre: 'Cancha multiuso', tipo: 'cancha', capacidad: 20, descripcion: 'Cancha de baby fútbol, básquetbol y vóleibol.', foto_url: `${FOTOS_BASE}/cancha-multiuso.svg`, activo: true, ...R('09:00', '22:00', 60, 24, 14, 3, 24) },
+  { id: 'e4', nombre: 'Sala multiuso', tipo: 'sala', capacidad: 40, descripcion: 'Sala con mesas, sillas y cocina americana.', foto_url: `${FOTOS_BASE}/sala-multiuso.svg`, activo: true, ...R('10:00', '22:00', 180, 24, 14, 2, 24) },
+  { id: 'e5', nombre: 'Piscina (temporada)', tipo: 'piscina', capacidad: 30, descripcion: 'Piscina de temporada; abre en diciembre.', foto_url: `${FOTOS_BASE}/piscina.svg`, activo: true, ...R('10:00', '20:00', 120, 24, 7, 3, 24) },
 ];
 
 const RESERVAS: Reserva[] = [];
 const BLOQUEOS: Bloqueo[] = [];
 const ESPERAS: Espera[] = [];
 const AUDITORIA: Auditoria[] = [];
+interface Correo { id: number; para: string; asunto: string; texto: string; fecha_hora: string; }
+const CORREOS: Correo[] = [];
+let idCorreo = 1;
+/** Contraseña y código de demostración (el prototipo no tiene servidor real). */
+const CLAVE_DEMO = 'Espacio2026Demo';
+const CODIGO_2FA = '123456';
+const CLAVES: Record<string, string> = {};
+const INTENTOS = new Map<string, { n: number; hasta: number }>();
+const MAX_INTENTOS = 5;
+const BLOQUEO_MIN = 15;
+const SESION_MIN = 30;
 let contador = 100;
 let idAud = 1;
 
@@ -103,6 +116,14 @@ function auditar(usuario: string, accion: string, entidad: string, detalle: unkn
   AUDITORIA.unshift({ id: idAud++, fecha_hora: iso(ahora()), usuario, accion, entidad, detalle });
 }
 
+/** Correo simulado: queda en la bandeja del destinatario (pantalla «Correos»). */
+function enviarCorreo(para: string, asunto: string, texto: string): void {
+  CORREOS.unshift({ id: idCorreo++, para, asunto, texto, fecha_hora: iso(ahora()) });
+}
+const correosDeDep = (dep: string): string[] =>
+  USUARIOS.filter((v) => v.rol === 'residente' && v.estado === 'activo' && depId(v) === dep).map((v) => v.correo);
+const fechaTexto = (f: string): string => new Date(f).toLocaleString('es-CL', { timeZone: ZONA, dateStyle: 'short', timeStyle: 'short' });
+
 function crearReserva(espacio: Espacio, dia: string, indice: number, dep: string, estado: Reserva['estado'],
   creada: Reserva['creada_por'] = 'residente', dano = false): Reserva | null {
   const b = bloquesDe(espacio, dia)[indice];
@@ -116,12 +137,13 @@ function crearReserva(espacio: Espacio, dia: string, indice: number, dep: string
     id: `r${contador}`, codigo: `R-${String(contador++).padStart(5, '0')}`, espacio_id: espacio.id, dep, inicio: b.inicio, fin: b.fin,
     estado, creada_por: creada, sol: solicitantes[dep] ?? { nombre: 'Vecino de ejemplo', rut: '33333333-3', telefono: '+56 9 3333 3333' },
     entrega_en: null, devolucion_en: null, dano: false, dano_detalle: null, foto_clave: null, conserje: null,
+    creada_en: iso(new Date(b.inicio).getTime() - 5 * DIA), recordatorio_enviado: false,
   };
   if (estado === 'usada') {
     r.entrega_en = iso(new Date(b.inicio).getTime() + 2 * 60_000);
     r.devolucion_en = iso(new Date(b.fin).getTime() - 5 * 60_000);
     r.conserje = 'Juan Pérez';
-    if (dano) { r.dano = true; r.dano_detalle = 'Red del arco sur rota.'; }
+    if (dano) { r.dano = true; r.dano_detalle = 'Red del arco sur rota.'; r.foto_clave = 'foto-demo'; }
   }
   RESERVAS.push(r);
   return r;
@@ -134,6 +156,13 @@ function sembrar(): void {
   const elegir = <T>(a: T[]): T => a[Math.floor(azar() * a.length)];
   const otros = DEPTOS.filter((d) => d.id !== 'B-1203').map((d) => d.id);
   const hoyF = hoy();
+
+  // Historial del departamento de María González (B-1203): reservas ya pasadas con distintos estados finales
+  crearReserva(ESPACIOS[0], sumarDias(hoyF, -9), 1, 'B-1203', 'usada');
+  crearReserva(ESPACIOS[2], sumarDias(hoyF, -16), 4, 'B-1203', 'usada');
+  crearReserva(ESPACIOS[3], sumarDias(hoyF, -24), 2, 'B-1203', 'cancelada');
+  crearReserva(ESPACIOS[0], sumarDias(hoyF, -33), 0, 'B-1203', 'inasistencia');
+  crearReserva(ESPACIOS[2], sumarDias(hoyF, -45), 6, 'B-1203', 'usada');
 
   // Historial de 60 días (alimenta los reportes)
   for (let atras = 60; atras >= 1; atras--) {
@@ -173,12 +202,22 @@ sembrar();
 
 // ───────────────────────────── Utilidades de la API ─────────────────────────────
 const CLAVE_SESION = 'espaciocomun.simulacion.usuario';
+const CLAVE_ACTIVIDAD = 'espaciocomun.simulacion.actividad';
 const usuarioActual = (): Usuario | null => {
-  try { const id = sessionStorage.getItem(CLAVE_SESION); return USUARIOS.find((x) => x.id === id && x.estado === 'activo') ?? null; }
-  catch { return null; }
+  try {
+    const id = sessionStorage.getItem(CLAVE_SESION);
+    if (!id) return null;
+    // La sesión se cierra tras 30 minutos sin actividad
+    if (ahora() - Number(sessionStorage.getItem(CLAVE_ACTIVIDAD) ?? 0) > SESION_MIN * 60_000) { fijarSesion(null); return null; }
+    sessionStorage.setItem(CLAVE_ACTIVIDAD, String(ahora()));
+    return USUARIOS.find((x) => x.id === id && x.estado === 'activo') ?? null;
+  } catch { return null; }
 };
 const fijarSesion = (id: string | null): void => {
-  try { if (id) sessionStorage.setItem(CLAVE_SESION, id); else sessionStorage.removeItem(CLAVE_SESION); } catch { /* sin almacenamiento */ }
+  try {
+    if (id) { sessionStorage.setItem(CLAVE_SESION, id); sessionStorage.setItem(CLAVE_ACTIVIDAD, String(ahora())); }
+    else { sessionStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_ACTIVIDAD); }
+  } catch { /* sin almacenamiento */ }
 };
 const publico = (x: Usuario): Omit<Usuario, 'estado'> => { const { estado: _e, ...resto } = x; return resto; };
 
@@ -280,9 +319,47 @@ function reservar(cuerpo: { espacio_id: string; inicio: string; solicitante: Sol
     id: `r${contador}`, codigo: `R-${String(contador++).padStart(5, '0')}`, espacio_id: e.id, dep, inicio: b.inicio, fin: b.fin,
     estado: 'confirmada', creada_por: yo.rol === 'conserje' ? 'conserje' : 'residente', sol: cuerpo.solicitante,
     entrega_en: null, devolucion_en: null, dano: false, dano_detalle: null, foto_clave: null, conserje: null,
+    creada_en: iso(ahora()), recordatorio_enviado: false,
   };
   RESERVAS.push(r);
+  const dias = new Date(b.inicio).getTime() - ahora() >= DIA ? 'Te enviaremos un recordatorio 24 horas antes.' : 'Como falta menos de un día, no habrá recordatorio.';
+  for (const cr of correosDeDep(dep)) enviarCorreo(cr, `Reserva confirmada ${r.codigo}`, `Tu reserva de ${e.nombre} quedó confirmada para el ${fechaTexto(b.inicio)}. ${dias} Puedes cancelarla hasta ${e.plazo_cancelacion_horas} horas antes.`);
   return vistaReserva(r);
+}
+
+/** Avisa por correo a la primera persona de la lista de espera: tiene 2 horas para confirmar. */
+function avisarEspera(w: Espera): void {
+  w.estado = 'notificada';
+  w.plazo_hasta = iso(ahora() + 2 * HORA);
+  const e = espacioDe(w.espacio_id);
+  for (const cr of correosDeDep(w.dep)) {
+    enviarCorreo(cr, `Se liberó un bloque en ${e.nombre}`, `El bloque del ${fechaTexto(w.inicio)} quedó libre. Tienes hasta las ${fechaTexto(w.plazo_hasta)} para confirmarlo desde «Mis reservas».`);
+  }
+}
+
+/** Tareas programadas del servidor: inasistencias, recordatorios de 24 horas y plazos de la lista de espera. */
+function tareasProgramadas(): void {
+  const t = ahora();
+  for (const r of RESERVAS) {
+    if (r.estado !== 'confirmada') continue;
+    const ini = new Date(r.inicio).getTime();
+    if (new Date(r.fin).getTime() < t && !r.entrega_en) { r.estado = 'inasistencia'; continue; }
+    // Recordatorio solo si faltan 24 horas o menos y la reserva se hizo con más de 24 horas de anticipación
+    if (!r.recordatorio_enviado && ini > t && ini - t <= DIA && ini - new Date(r.creada_en).getTime() >= DIA) {
+      r.recordatorio_enviado = true;
+      const e = espacioDe(r.espacio_id);
+      for (const cr of correosDeDep(r.dep)) {
+        enviarCorreo(cr, `Recordatorio: ${e.nombre} el ${fechaTexto(r.inicio)}`, `Tu reserva ${r.codigo} comienza pronto. Si no la vas a usar, cancélala desde «Mis reservas» para liberar el bloque.`);
+      }
+    }
+  }
+  for (const w of ESPERAS) {
+    if (w.estado === 'notificada' && w.plazo_hasta && new Date(w.plazo_hasta).getTime() < t) {
+      w.estado = 'vencida';
+      const sig = ESPERAS.filter((x) => x.espacio_id === w.espacio_id && x.inicio === w.inicio && x.estado === 'en_espera').sort((a, b) => a.orden - b.orden)[0];
+      if (sig) avisarEspera(sig);
+    }
+  }
 }
 
 function cancelar(id: string): object {
@@ -295,9 +372,11 @@ function cancelar(id: string): object {
     throw new Falla(422, `Solo puedes cancelar hasta ${plazo} horas antes del inicio. Contacta a conserjería.`, 'fuera_de_plazo');
   }
   r.estado = 'cancelada';
+  const e = espacioDe(r.espacio_id);
+  for (const cr of correosDeDep(r.dep)) enviarCorreo(cr, `Reserva cancelada ${r.codigo}`, `Se canceló tu reserva de ${e.nombre} del ${fechaTexto(r.inicio)}. El bloque quedó libre.`);
   const siguiente = ESPERAS.filter((x) => x.espacio_id === r.espacio_id && x.inicio === r.inicio && x.estado === 'en_espera')
     .sort((a, b) => a.orden - b.orden)[0];
-  if (siguiente) { siguiente.estado = 'notificada'; siguiente.plazo_hasta = iso(ahora() + 2 * HORA); }
+  if (siguiente) avisarEspera(siguiente);
   return { mensaje: `Reserva ${r.codigo} cancelada. El bloque quedó libre${siguiente ? ' y se avisó a la lista de espera' : ''}.` };
 }
 
@@ -332,9 +411,8 @@ function reportes(desde: string, hasta: string, espacioId: string | null): objec
   };
 }
 
-const FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#e2e8f0"/>' +
-  '<text x="320" y="200" font-size="28" text-anchor="middle" fill="#475569" font-family="sans-serif">Foto del daño (prototipo)</text></svg>');
+/** Foto de ejemplo para los daños registrados (public/fotos/dano-demo.svg). */
+const FOTO = `${FOTOS_BASE}/dano-demo.svg`;
 
 // ───────────────────────────── Enrutador ─────────────────────────────
 type Cuerpo = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -345,13 +423,45 @@ function atender(req: HttpRequest<unknown>): unknown {
   const q = (k: string): string | null => req.params.get(k);
   const c = (req.body ?? {}) as Cuerpo;
   let x: RegExpMatchArray | null;
+  tareasProgramadas();
 
   // Autenticación
   if (m === 'POST' && ruta === '/auth/login') {
-    const usr = USUARIOS.find((v) => v.correo.toLowerCase() === String(c['correo']).trim().toLowerCase());
-    if (!usr || !String(c['contrasena'] ?? '').length) throw new Falla(401, 'Correo o contraseña incorrectos.', 'credenciales');
+    const correo = String(c['correo'] ?? '').trim().toLowerCase();
+    const usr = USUARIOS.find((v) => v.correo.toLowerCase() === correo);
+    if (!usr) {
+      auditar(correo || 'Sin nombre', 'fallo_login', 'sesion', { correo });
+      throw new Falla(401, 'Correo o contraseña incorrectos.', 'credenciales');
+    }
+    const reg = INTENTOS.get(usr.id) ?? { n: 0, hasta: 0 };
+    if (reg.hasta > ahora()) {
+      throw new Falla(429, `Tu cuenta está bloqueada temporalmente. Vuelve a intentar en ${Math.ceil((reg.hasta - ahora()) / 60_000)} minutos.`, 'cuenta_bloqueada');
+    }
+    const fallar = (): never => {
+      reg.n += 1;
+      auditar(usr.nombre, 'fallo_login', 'sesion', { correo: usr.correo, intento: reg.n });
+      if (reg.n >= MAX_INTENTOS) {
+        reg.n = 0;
+        reg.hasta = ahora() + BLOQUEO_MIN * 60_000;
+        INTENTOS.set(usr.id, reg);
+        auditar(usr.nombre, 'bloquear', 'sesion', { correo: usr.correo, minutos: BLOQUEO_MIN });
+        enviarCorreo(usr.correo, 'Tu cuenta se bloqueó temporalmente', `Hubo ${MAX_INTENTOS} intentos fallidos seguidos de ingreso a tu cuenta. Por seguridad la bloqueamos por ${BLOQUEO_MIN} minutos. Si no fuiste tú, avisa a la administración.`);
+        throw new Falla(429, `Fallaste ${MAX_INTENTOS} veces seguidas. Por seguridad bloqueamos tu cuenta por ${BLOQUEO_MIN} minutos y te avisamos por correo.`, 'cuenta_bloqueada');
+      }
+      INTENTOS.set(usr.id, reg);
+      throw new Falla(401, `Correo o contraseña incorrectos. Te quedan ${MAX_INTENTOS - reg.n} intentos antes del bloqueo temporal.`, 'credenciales');
+    };
+    if (String(c['contrasena'] ?? '') !== (CLAVES[usr.id] ?? CLAVE_DEMO)) fallar();
     if (usr.estado === 'pendiente') throw new Falla(403, 'Tu cuenta está pendiente de validación por el administrador.', 'cuenta_pendiente');
     if (usr.estado === 'desactivado') throw new Falla(403, 'Tu cuenta está desactivada. Contacta a la administración.', 'cuenta_desactivada');
+    // Doble factor obligatorio para administradores
+    if (usr.rol === 'administrador') {
+      const codigo = String(c['codigo'] ?? '').trim();
+      if (!codigo) return { requiere_2fa: true };
+      if (codigo !== CODIGO_2FA) fallar();
+    }
+    INTENTOS.delete(usr.id);
+    auditar(usr.nombre, 'ingresar', 'sesion', { correo: usr.correo });
     fijarSesion(usr.id);
     return {};
   }
@@ -362,10 +472,13 @@ function atender(req: HttpRequest<unknown>): unknown {
   if (m === 'GET' && ruta === '/auth/departamentos') return DEPTOS;
   if (m === 'POST' && ruta === '/auth/registro') {
     if (USUARIOS.some((v) => v.correo === c['correo'])) throw new Falla(409, 'Ese correo ya tiene una cuenta o una solicitud.', 'correo_existente');
+    if (String(c['contrasena'] ?? '').length < 12) throw new Falla(422, 'La contraseña debe tener al menos 12 caracteres.', 'contrasena_debil');
     const d = DEPTOS.find((v) => v.id === c['departamento_id']);
     USUARIOS.push({ id: `u-${USUARIOS.length + 1}`, nombre: c['nombre'], correo: c['correo'], telefono: c['telefono'] ?? null, rol: 'residente',
       tipo_residente: c['tipo_residente'], estado: 'pendiente', torre: d?.torre ?? '', numero: d?.numero ?? '',
       consentimiento_en: iso(ahora()), eliminacion_solicitada_en: null });
+    CLAVES[`u-${USUARIOS.length}`] = String(c['contrasena']);
+    enviarCorreo(c['correo'], 'Recibimos tu solicitud de cuenta', 'Tu cuenta queda pendiente hasta que la administración confirme tu departamento con su listado. Te avisaremos por correo.');
     return {};
   }
 
@@ -379,7 +492,17 @@ function atender(req: HttpRequest<unknown>): unknown {
     exigir().eliminacion_solicitada_en = iso(ahora());
     return { mensaje: 'Recibimos tu solicitud. La administración desactivará tu cuenta.' };
   }
-  if (m === 'POST' && ruta === '/usuarios/yo/contrasena') { exigir(); return {}; }
+  if (m === 'POST' && ruta === '/usuarios/yo/contrasena') {
+    const yo = exigir();
+    if (String(c['actual'] ?? '') !== (CLAVES[yo.id] ?? CLAVE_DEMO)) throw new Falla(422, 'La contraseña actual no es correcta.', 'contrasena_incorrecta');
+    if (String(c['nueva'] ?? '').length < 12) throw new Falla(422, 'La contraseña nueva debe tener al menos 12 caracteres.', 'contrasena_debil');
+    CLAVES[yo.id] = String(c['nueva']);
+    return {};
+  }
+  if (m === 'GET' && ruta === '/correos/mios') {
+    const yo = exigir();
+    return CORREOS.filter((k) => k.para.toLowerCase() === yo.correo.toLowerCase()).slice(0, 100);
+  }
   if (m === 'GET' && ruta === '/usuarios') {
     exigir('administrador');
     return USUARIOS.filter((v) => v.rol === 'residente' && v.estado === q('estado')).map(publico);
@@ -390,6 +513,8 @@ function atender(req: HttpRequest<unknown>): unknown {
     if (!usr) throw new Falla(404, 'No existe ese usuario.', 'no_encontrado');
     if (x[2] === 'validar') {
       usr.estado = c['aprobar'] ? 'activo' : 'desactivado';
+      enviarCorreo(usr.correo, c['aprobar'] ? 'Tu cuenta fue validada' : 'Tu solicitud de cuenta fue rechazada',
+        c['aprobar'] ? 'La administración confirmó tu departamento. Ya puedes ingresar y reservar los espacios comunes.' : 'La administración no pudo confirmar tu departamento con su listado. Contacta a la administración.');
       auditar(yo.nombre, 'validar', 'usuario', { correo: usr.correo, resultado: c['aprobar'] ? 'aprobada' : 'rechazada' });
       return { mensaje: c['aprobar'] ? `Cuenta de ${usr.nombre} validada.` : `Solicitud de ${usr.nombre} rechazada.` };
     }
@@ -438,7 +563,10 @@ function atender(req: HttpRequest<unknown>): unknown {
     if (new Date(c['fin']) <= new Date(c['inicio'])) throw new Falla(422, 'El término del bloqueo debe ser posterior al inicio.', 'rango_invalido');
     BLOQUEOS.push({ id: `b${BLOQUEOS.length + 1}${contador++}`, espacio_id: c['espacio_id'], inicio: c['inicio'], fin: c['fin'], motivo: c['motivo'] });
     const afectadas = RESERVAS.filter((r) => r.espacio_id === c['espacio_id'] && r.estado === 'confirmada' && traslapa(r.inicio, r.fin, c['inicio'], c['fin']));
-    afectadas.forEach((r) => (r.estado = 'cancelada'));
+    afectadas.forEach((r) => {
+      r.estado = 'cancelada';
+      for (const cr of correosDeDep(r.dep)) enviarCorreo(cr, `Reserva cancelada ${r.codigo}`, `Tu reserva de ${espacioDe(r.espacio_id).nombre} del ${fechaTexto(r.inicio)} se canceló porque el espacio quedó bloqueado: ${c['motivo']}.`);
+    });
     auditar(yo.nombre, 'crear', 'bloqueo', { espacio: espacioDe(c['espacio_id']).nombre, motivo: c['motivo'] });
     return { reservas_canceladas: afectadas.map((r) => r.codigo) };
   }
@@ -453,8 +581,7 @@ function atender(req: HttpRequest<unknown>): unknown {
   if (m === 'POST' && ruta === '/reservas') return reservar(c as never);
   if (m === 'GET' && ruta === '/reservas/mias') {
     const yo = exigir('residente');
-    const desde = ahora() - 14 * DIA;
-    return RESERVAS.filter((r) => r.dep === idDep(yo) && new Date(r.inicio).getTime() >= desde)
+    return RESERVAS.filter((r) => r.dep === idDep(yo))
       .sort((a, b) => a.inicio.localeCompare(b.inicio)).map(vistaReserva);
   }
   if (m === 'POST' && ruta === '/reservas/enlace') {
